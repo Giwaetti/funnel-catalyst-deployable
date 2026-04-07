@@ -624,9 +624,16 @@ export default function FunnelCatalystUICanvas() {
   const runScan = () => {
     const nextId = Math.max(...prospects.map((p) => p.id)) + 1;
     const newProspect: Prospect = { id: nextId, name: `New Creator ${nextId}`, platform: "YouTube", handle: `@creator${nextId}`, followers: `${8 + nextId}.1k`, niche: "Creator Education", bio: "Helping audiences learn systems that make content easier to monetize.", themes: ["systems", "monetization", "creator growth"], gap: "No lead magnet or list capture", linkStatus: "No clear CTA", score: 79, status: "New", stage: "New", lastPost: "just now", hot: nextId % 2 === 0, note: "Detected a monetization gap from recent content themes.", asset: { title: "The Audience Conversion Starter", subtitle: "A simple next-step framework to turn attention into leads.", pages: ["Cover", "The missing bridge", "Framework", "Prompt page", "CTA"] }, outreach: { dm: "I looked through your recent content and saw a clear opportunity to turn attention into leads. I mocked up a simple freebie concept based on your themes — want me to send it over?", email: "Subject: Quick freebie concept from your recent content\n\nHey...", loom: "I mapped your recent content into a lightweight lead magnet concept that could tighten your funnel..." }, replies: [] };
-    setProspects((prev) => [newProspect, ...prev]);
-    setFeedItems((prev) => [{ id: Date.now(), title: `${newProspect.name} added from scan`, body: "Fresh prospect added to the workspace after a manual scan trigger.", action: "Review Prospect", severity: newProspect.hot ? "hot" : "info" }, ...prev].slice(0, 8));
-    addLog("scan", `Manual scan added ${newProspect.name}`);
+   setFeedItems((prev: any[]) => [
+  {
+    id: Date.now(),
+    title: `${newProspect.name} added from scan`,
+    body: "Fresh prospect added to the workspace after a manual scan trigger.",
+    action: "Review Prospect",
+    severity: newProspect.hot ? "hot" : "info",
+  },
+  ...prev,
+].slice(0, 8)); 
   };
   const exportState = () => { const blob = new Blob([JSON.stringify({ prospects, setupSteps, logs, feedItems, smokeTest }, null, 2)], { type: "application/json" }); const url = URL.createObjectURL(blob); const a = document.createElement("a"); a.href = url; a.download = "funnel-catalyst-export.json"; a.click(); URL.revokeObjectURL(url); addLog("system", "Workspace exported as JSON"); };
   const resetWorkspace = () => { localStorage.removeItem(STORAGE_KEY); setUnlocked(false); setProspects(seedProspects); setFeedItems(seedFeed); setSetupSteps(seedSetupSteps); setLogs([]); setSmokeTest({ status: "NOT RUN", message: "Smoke test has not been run yet." }); };
